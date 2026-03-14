@@ -1,0 +1,177 @@
+/* smart-report.css */
+
+/* User Dropdown Menu Styles */
+.user-dropdown {
+    animation: slideUp 0.2s ease-out;
+}
+
+@keyframes slideUp {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Hide scrollbar for clean UI but keep functionality */
+.no-scrollbar::-webkit-scrollbar {
+    display: none;
+}
+.no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+}
+
+/* Module type colors */
+.bg-ai-blue { background-color: #3B82F6; }
+.text-ai-blue { color: #3B82F6; }
+.border-ai-blue { border-color: #3B82F6; }
+
+.bg-ai-purple { background-color: #8B5CF6; }
+.text-ai-purple { color: #8B5CF6; }
+.border-ai-purple { border-color: #8B5CF6; }
+
+.bg-param-orange { background-color: #F59E0B; }
+.text-param-orange { color: #F59E0B; }
+
+/* Transitions */
+.view-enter {
+    opacity: 1 !important;
+    pointer-events: auto !important;
+}
+
+.view-leave {
+    opacity: 0 !important;
+    pointer-events: none !important;
+}
+
+/* Transform utilities for views */
+.translate-x-0 { transform: translateX(0); }
+.translate-y-0 { transform: translateY(0); }
+
+/* Draggable item ghost styling */
+.sortable-ghost {
+    opacity: 0.4;
+    background-color: #f3f4f6;
+    border: 2px dashed #9ca3af;
+}
+
+/* Report Content Styles */
+.report-content h1 { font-size: 24px; font-weight: bold; margin-bottom: 16px; border-bottom: 2px solid #e5e7eb; padding-bottom: 8px;}
+.report-content h2 { font-size: 20px; font-weight: bold; margin-top: 24px; margin-bottom: 12px; }
+.report-content h3 { font-size: 16px; font-weight: bold; margin-top: 16px; margin-bottom: 8px; }
+.report-content p { font-size: 14px; line-height: 1.6; margin-bottom: 12px; color: #374151; }
+
+.loading-dots:after {
+    content: '.';
+    animation: dots 1.5s steps(5, end) infinite;
+}
+
+@keyframes dots {
+    0%, 20% { color: rgba(0,0,0,0); text-shadow: .25em 0 0 rgba(0,0,0,0), .5em 0 0 rgba(0,0,0,0); }
+    40% { color: inherit; text-shadow: .25em 0 0 rgba(0,0,0,0), .5em 0 0 rgba(0,0,0,0); }
+    60% { text-shadow: .25em 0 0 inherit, .5em 0 0 rgba(0,0,0,0); }
+    80%, 100% { text-shadow: .25em 0 0 inherit, .5em 0 0 inherit; }
+}
+
+/* Toast */
+.toast-enter {
+    animation: toastIn 0.3s ease-out forwards;
+}
+.toast-leave {
+    animation: toastOut 0.3s ease-in forwards;
+}
+@keyframes toastIn {
+    from { opacity: 0; transform: translateY(-20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+@keyframes toastOut {
+    from { opacity: 1; transform: translateY(0); }
+    to { opacity: 0; transform: translateY(-20px); }
+}
+
+/* Fade in animation */
+.fade-in {
+    animation: fadeIn 0.3s ease-in;
+}
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+/* Scale in animation for modals */
+.animate-scale-in {
+    animation: scaleIn 0.2s ease-out;
+}
+@keyframes scaleIn {
+    from { opacity: 0; transform: scale(0.95); }
+    to { opacity: 1; transform: scale(1); }
+}
+
+/* Line clamp utility */
+.line-clamp-2 {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+/* Quill editor custom styles */
+.ql-container {
+    font-size: 14px;
+}
+
+.ql-editor {
+    min-height: 200px;
+}
+
+.ql-editor p {
+    margin-bottom: 0.5em;
+}
+
+/* Prose styles for rich text preview */
+.prose {
+    max-width: 100%;
+}
+
+.prose p {
+    margin-bottom: 1em;
+    line-height: 1.75;
+}
+
+.prose h1, .prose h2, .prose h3, .prose h4 {
+    font-weight: 700;
+    margin-top: 1.5em;
+    margin-bottom: 0.75em;
+}
+
+.prose ul, .prose ol {
+    padding-left: 1.5em;
+    margin-bottom: 1em;
+}
+
+.prose li {
+    margin-bottom: 0.25em;
+}
+
+/* Report Module Hover Effects */
+.report-module {
+    transition: all 0.2s ease;
+    padding: 16px;
+    margin: -16px;
+    border-radius: 8px;
+}
+
+.report-module:hover {
+    background-color: rgba(59, 130, 246, 0.03);
+    box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.3) inset;
+}
+
+.report-module[data-module-type="ai_summary"]:hover {
+    background-color: rgba(139, 92, 246, 0.03);
+    box-shadow: 0 0 0 2px rgba(139, 92, 246, 0.3) inset;
+}
+

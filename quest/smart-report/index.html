@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>智能报告 - 智慧选材系统</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#4361ee',
+                        'primary-light': '#eaeffd',
+                        surface: '#f3f6fc',
+                        'border-color': '#e5e7eb',
+                        'ai-blue': '#3B82F6',
+                        'ai-purple': '#8B5CF6',
+                        'param-orange': '#F59E0B',
+                        'text-gray': '#6B7280'
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- ECharts -->
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js"></script>
+    <!-- SortableJS for Drag and Drop -->
+    <script src="https://cdn.jsdelivr.net/npm/sortablejs@latest/Sortable.min.js"></script>
+    <!-- Quill Rich Text Editor -->
+    <link href="https://cdn.quilljs.com/1.3.7/quill.snow.css" rel="stylesheet">
+    <script src="https://cdn.quilljs.com/1.3.7/quill.js"></script>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="css/smart-report.css">
+</head>
+<body class="bg-surface text-gray-800 font-sans h-screen flex overflow-hidden">
+
+    <!-- Sidebar -->
+    <aside class="w-64 bg-white border-r border-gray-200 flex flex-col h-full shrink-0 z-20 relative">
+        <!-- Logo Area -->
+        <div class="p-5 flex items-center space-x-3 text-primary font-semibold text-lg border-b border-gray-100">
+            <i class="fa-solid fa-cube text-xl"></i>
+            <span>智慧选材系统</span>
+        </div>
+
+        <!-- New Chat Button -->
+        <div class="p-4">
+            <button onclick="window.location.href='../index.html'" class="w-full flex items-center justify-center space-x-2 bg-primary-light text-primary hover:bg-blue-100 py-2.5 rounded-lg transition-colors font-medium">
+                <i class="fa-solid fa-plus text-sm"></i>
+                <span>新建对话</span>
+            </button>
+        </div>
+
+        <!-- Navigation Links -->
+        <nav class="flex-1 overflow-y-auto p-4 space-y-1">
+            <a href="index.html" class="flex items-center space-x-3 px-3 py-2.5 rounded-lg bg-indigo-50 text-primary font-medium group">
+                <div class="w-8 h-8 rounded bg-primary text-white flex items-center justify-center shadow-sm">
+                    <i class="fa-solid fa-file-invoice flex relative">
+                        <i class="fa-solid fa-star text-[8px] absolute -top-1 -right-1 text-yellow-300"></i>
+                    </i>
+                </div>
+                <span>智能报告</span>
+            </a>
+            <a href="#" class="flex items-center space-x-3 px-3 py-2.5 rounded-lg text-gray-700 hover:bg-gray-50 group">
+                <div class="w-8 h-8 rounded bg-blue-100 text-blue-500 flex items-center justify-center group-hover:bg-blue-200">
+                    <i class="fa-solid fa-database text-sm"></i>
+                </div>
+                <span>数据源</span>
+            </a>
+            <a href="#" class="flex items-center space-x-3 px-3 py-2.5 rounded-lg text-gray-700 hover:bg-gray-50 group">
+                <div class="w-8 h-8 rounded bg-orange-100 text-orange-500 flex items-center justify-center group-hover:bg-orange-200">
+                    <i class="fa-solid fa-layer-group text-sm"></i>
+                </div>
+                <span>业务场景</span>
+            </a>
+            <a href="#" class="flex items-center space-x-3 px-3 py-2.5 rounded-lg text-gray-700 hover:bg-gray-50 group">
+                <div class="w-8 h-8 rounded bg-green-100 text-green-500 flex items-center justify-center group-hover:bg-green-200">
+                    <i class="fa-solid fa-book text-sm"></i>
+                </div>
+                <span>规则库</span>
+            </a>
+        </nav>
+
+        <!-- User Profile -->
+        <div class="p-4 border-t border-gray-100 relative">
+            <button class="flex items-center justify-between w-full hover:bg-gray-50 p-2 rounded-lg transition-colors" onclick="toggleUserMenu(event)">
+                <div class="flex items-center space-x-2">
+                    <div class="w-8 h-8 rounded-full bg-gray-200 flex items-center justify-center overflow-hidden">
+                        <img src="https://ui-avatars.com/api/?name=Admin&background=random" alt="User" class="w-full h-full object-cover">
+                    </div>
+                    <div class="flex flex-col items-start">
+                        <span class="text-sm font-medium">admin</span>
+                        <span id="current-role-badge" class="text-[10px] text-primary bg-primary-light px-1.5 rounded">管理员</span>
+                    </div>
+                </div>
+                <i class="fa-solid fa-chevron-down text-xs text-gray-400"></i>
+            </button>
+            
+            <!-- User Dropdown Menu -->
+            <div id="user-menu-dropdown" class="user-dropdown hidden absolute bottom-full left-4 right-4 mb-2 bg-white rounded-lg shadow-lg border border-gray-200 overflow-hidden z-50">
+                <a href="https://esupouiv.gensparkspace.com/" target="_blank" class="flex items-center space-x-3 px-4 py-3 hover:bg-gray-50 transition-colors border-b border-gray-100">
+                    <i class="fa-solid fa-cog text-gray-600"></i>
+                    <span class="text-sm text-gray-700 font-medium">管理系统</span>
+                </a>
+                <button onclick="handleLogout()" class="w-full flex items-center space-x-3 px-4 py-3 hover:bg-gray-50 transition-colors text-left">
+                    <i class="fa-solid fa-right-from-bracket text-gray-600"></i>
+                    <span class="text-sm text-gray-700 font-medium">退出登录</span>
+                </button>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="flex-1 flex flex-col h-full bg-surface relative overflow-hidden">
+        
+        <!-- Top Header & Tabs (Hidden in Fullscreen mode like Editor or Report Detail) -->
+        <header id="module-header" class="bg-white border-b border-gray-200 px-6 py-4 flex-shrink-0 z-10 transition-all duration-300">
+            <h1 class="text-xl font-bold text-gray-800 mb-4 flex items-center">
+                智能报告 <span class="ml-2 text-xs font-normal text-gray-500 bg-gray-100 px-2 py-0.5 rounded-full border border-gray-200">基于 AI 的结构化报告生成</span>
+            </h1>
+            
+            <div class="flex border-b border-gray-200">
+                <button id="tab-my-reports" onclick="switchTab('reports')" class="px-4 py-2 border-b-2 border-primary text-primary font-medium text-sm transition-colors mr-2">我的报告</button>
+                <button id="tab-template-manage" onclick="switchTab('template')" class="px-4 py-2 border-b-2 border-transparent text-gray-500 hover:text-gray-700 font-medium text-sm transition-colors">报告模板管理</button>
+            </div>
+        </header>
+
+        <!-- View Containers -->
+        <div id="views-container" class="flex-1 relative overflow-hidden">
+            
+            <!-- VIEW 1: Template List (Admin Only) -->
+            <div id="view-template-list" class="absolute inset-0 overflow-y-auto p-6 transition-opacity duration-300">
+                <!-- Toolbar -->
+                <div class="flex justify-between items-center mb-6">
+                    <div class="flex space-x-4 items-center">
+                        <div class="relative">
+                            <input type="text" id="template-search" placeholder="搜索模板名称" class="pl-9 pr-4 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:border-primary w-64">
+                            <i class="fa-solid fa-search absolute left-3 top-3 text-gray-400"></i>
+                        </div>
+                        <select id="template-filter" class="border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-primary bg-white">
+                            <option value="all">全部状态</option>
+                            <option value="published">已发布</option>
+                            <option value="draft">草稿</option>
+                        </select>
+                    </div>
+                    <button onclick="openTemplateEditor()" class="bg-primary hover:bg-blue-600 text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors shadow-sm flex items-center">
+                        <i class="fa-solid fa-plus mr-2"></i> 新建模板
+                    </button>
+                </div>
+
+                <!-- Template Grid -->
+                <div id="template-grid" class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <!-- Cards will be rendered here by JS -->
+                </div>
+
+                <!-- Empty State -->
+                <div id="template-empty" class="hidden flex-col items-center justify-center py-20 text-gray-500">
+                    <div class="w-32 h-32 mb-4 text-gray-300">
+                        <i class="fa-regular fa-folder-open text-6xl flex justify-center mt-6"></i>
+                    </div>
+                    <p class="mb-4">暂无报告模板，点击新建模板开始创建</p>
+                    <button onclick="openTemplateEditor()" class="bg-primary hover:bg-blue-600 text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors shadow-sm">
+                        <i class="fa-solid fa-plus mr-2"></i> 新建模板
+                    </button>
+                </div>
+            </div>
+
+            <!-- VIEW 2: My Reports (All Users) -->
+            <div id="view-my-reports" class="absolute inset-0 overflow-y-auto p-6 opacity-0 pointer-events-none transition-opacity duration-300">
+                <!-- Generator Entry -->
+                <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-8 mb-8 max-w-4xl mx-auto">
+                    <div class="text-center mb-6">
+                        <h2 class="text-2xl font-bold text-gray-800 mb-2">生成智能报告</h2>
+                        <p class="text-gray-500 text-sm">描述您的报告需求，AI 将为您匹配模板并生成报告</p>
+                    </div>
+                    
+                    <!-- Quick Tags -->
+                    <div class="flex items-center space-x-2 mb-3 overflow-x-auto no-scrollbar pb-1" id="quick-template-tags">
+                        <span class="text-xs text-gray-400 whitespace-nowrap">常用模板：</span>
+                        <!-- Tags rendered by JS -->
+                    </div>
+
+                    <!-- Input Area -->
+                    <div class="relative flex items-center border border-gray-300 rounded-lg p-1 focus-within:border-primary focus-within:ring-1 focus-within:ring-primary bg-gray-50 transition-all">
+                        <textarea id="report-demand-input" class="w-full bg-transparent border-none outline-none resize-none px-3 py-3 text-sm min-h-[60px]" placeholder="例如:帮我生成涡轮叶片的零部件选材报告"></textarea>
+                        <button onclick="submitReportDemand()" class="absolute right-3 bottom-3 w-8 h-8 rounded-full bg-primary flex items-center justify-center text-white hover:bg-blue-600 transition-colors shadow-sm shrink-0">
+                            <i class="fa-solid fa-paper-plane text-xs"></i>
+                        </button>
+                    </div>
+                    
+
+
+                    <!-- Match Result & Parameter Form (Hidden initially) -->
+                    <div id="report-match-area" class="hidden mt-6 bg-blue-50/50 border border-blue-100 rounded-lg p-5 transition-all">
+                        <div class="flex items-start mb-4">
+                            <div class="w-8 h-8 rounded-full bg-primary text-white flex items-center justify-center mr-3 shrink-0">
+                                <i class="fa-solid fa-robot text-sm"></i>
+                            </div>
+                            <div>
+                                <p class="text-sm text-gray-800 font-medium mb-1" id="match-message">已为您匹配到报告模板「军工零部件选材报告」，请确认或补充以下参数：</p>
+                                <a href="javascript:void(0)" onclick="changeTemplate()" class="text-xs text-primary hover:underline">更换模板</a>
+                            </div>
+                        </div>
+
+                        <!-- Param Form -->
+                        <div class="bg-white rounded border border-gray-200 p-4 mb-4 grid gap-4" id="report-param-form">
+                            <!-- Fields rendered by JS -->
+                        </div>
+
+                        <div class="flex justify-end">
+                            <button id="btn-generate-report" onclick="startGenerateReport()" class="bg-primary hover:bg-blue-600 text-white px-6 py-2 rounded-lg text-sm font-medium transition-colors shadow-sm flex items-center">
+                                <i class="fa-solid fa-wand-magic-sparkles mr-2"></i> <span id="generate-btn-text">生成报告</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- History Reports -->
+                <div class="max-w-4xl mx-auto">
+                    <h3 class="text-lg font-bold text-gray-800 mb-4">历史报告</h3>
+                    <div class="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-gray-50 border-b border-gray-200 text-gray-500 text-xs uppercase tracking-wider">
+                                    <th class="px-6 py-3 font-medium">报告名称</th>
+                                    <th class="px-6 py-3 font-medium">最后编辑时间</th>
+                                    <th class="px-6 py-3 font-medium text-right">操作</th>
+                                </tr>
+                            </thead>
+                            <tbody id="history-reports-list" class="text-sm text-gray-700 divide-y divide-gray-100">
+                                <!-- List rendered by JS -->
+                            </tbody>
+                        </table>
+                        <div id="history-empty" class="hidden text-center py-10 text-gray-400 text-sm">
+                            暂无历史报告
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- VIEW 3: Template Editor (Full Screen Workbench) -->
+            <div id="view-template-editor" class="absolute inset-0 bg-gray-50 flex flex-col z-30 opacity-0 pointer-events-none transition-transform duration-300 translate-x-full">
+                <!-- Editor Header -->
+                <header class="h-14 bg-white border-b border-gray-200 flex items-center justify-between px-4 shrink-0 shadow-sm">
+                    <div class="flex items-center flex-1">
+                        <button onclick="closeTemplateEditor()" class="w-8 h-8 flex items-center justify-center text-gray-500 hover:text-gray-800 hover:bg-gray-100 rounded-full transition-colors mr-2">
+                            <i class="fa-solid fa-arrow-left"></i>
+                        </button>
+                        <div class="group relative flex items-center">
+                            <input type="text" id="editor-template-name" value="未命名报告模板" class="font-bold text-lg text-gray-800 bg-transparent border-none outline-none focus:ring-2 focus:ring-primary/50 rounded px-2 py-1 w-64 hover:bg-gray-50 transition-colors">
+                            <i class="fa-solid fa-pen text-xs text-gray-400 opacity-0 group-hover:opacity-100 ml-2 pointer-events-none"></i>
+                        </div>
+                    </div>
+                    <div class="flex items-center space-x-3">
+                        <button onclick="openParamManager()" class="text-gray-600 hover:text-primary px-3 py-1.5 text-sm font-medium transition-colors flex items-center border border-gray-200 hover:border-primary/50 rounded bg-white shadow-sm">
+                            <i class="fa-solid fa-sliders mr-1.5"></i> 参数管理
+                        </button>
+                        <button onclick="openTemplatePreview()" class="text-gray-600 hover:text-primary px-3 py-1.5 text-sm font-medium transition-colors flex items-center border border-gray-200 hover:border-primary/50 rounded bg-white shadow-sm">
+                            <i class="fa-solid fa-eye mr-1.5"></i> 预览
+                        </button>
+                        <button onclick="saveTemplate('draft')" class="text-gray-600 hover:text-gray-800 px-3 py-1.5 text-sm font-medium transition-colors flex items-center border border-gray-200 rounded bg-white shadow-sm">
+                            保存草稿
+                        </button>
+                        <button onclick="saveTemplate('published')" class="bg-primary hover:bg-blue-600 text-white px-4 py-1.5 rounded text-sm font-medium transition-colors shadow-sm flex items-center">
+                            保存并发布
+                        </button>
+                    </div>
+                </header>
+
+                <!-- Editor Body -->
+                <div class="flex-1 flex overflow-hidden">
+                    <!-- Left: Outline Panel -->
+                    <aside class="w-[240px] bg-white border-r border-gray-200 flex flex-col shrink-0">
+                        <div class="p-3 border-b border-gray-100 flex items-center justify-between bg-gray-50/50">
+                            <span class="font-bold text-sm text-gray-700">报告大纲</span>
+                        </div>
+                        <div class="flex-1 overflow-y-auto p-2" id="editor-outline-tree">
+                            <!-- Outline items rendered by JS -->
+                        </div>
+                        <div class="p-3 border-t border-gray-100">
+                            <button onclick="addChapter()" class="w-full py-1.5 text-sm text-primary bg-primary-light hover:bg-blue-100 rounded transition-colors flex items-center justify-center font-medium">
+                                <i class="fa-solid fa-plus mr-1"></i> 添加章节
+                            </button>
+                        </div>
+                    </aside>
+
+                    <!-- Middle: Main Canvas -->
+                    <div class="flex-1 overflow-y-auto bg-gray-100 p-8 flex justify-center relative" id="editor-main-canvas-container">
+                        <div class="w-full max-w-3xl pb-32" id="editor-main-canvas">
+                            <!-- Chapters and Modules rendered here -->
+                        </div>
+                    </div>
+
+                    <!-- Right: Properties Panel -->
+                    <aside class="w-[320px] bg-white border-l border-gray-200 flex flex-col shrink-0 shadow-[-4px_0_15px_-3px_rgba(0,0,0,0.05)] z-10">
+                        <div class="flex border-b border-gray-200 bg-gray-50/50">
+                            <button id="tab-prop-module" onclick="switchPropTab('module')" class="flex-1 py-3 text-sm font-medium border-b-2 border-primary text-primary transition-colors">模块属性</button>
+                            <button id="tab-prop-template" onclick="switchPropTab('template')" class="flex-1 py-3 text-sm font-medium border-b-2 border-transparent text-gray-500 hover:text-gray-700 transition-colors">模板设置</button>
+                        </div>
+                        <div class="flex-1 overflow-y-auto p-4" id="editor-prop-panel">
+                            <!-- Properties form rendered by JS based on selection -->
+                            <div class="h-full flex items-center justify-center text-gray-400 text-sm flex-col text-center" id="prop-empty-state">
+                                <i class="fa-solid fa-hand-pointer text-3xl mb-3 text-gray-300"></i>
+                                <p>在左侧或中间选中模块以配置属性</p>
+                            </div>
+                            <div id="prop-form-container" class="hidden space-y-4">
+                                <!-- Dynamic properties -->
+                            </div>
+                        </div>
+                    </aside>
+                </div>
+            </div>
+
+            <!-- VIEW 4: Report Detail / Generation Result (Full Screen) -->
+            <div id="view-report-detail" class="absolute inset-0 bg-gray-50 flex flex-col z-30 opacity-0 pointer-events-none transition-transform duration-300 translate-y-full">
+                <!-- Detail Header -->
+                <header class="h-14 bg-white border-b border-gray-200 flex items-center justify-between px-4 shrink-0 shadow-sm z-20">
+                    <div class="flex items-center flex-1">
+                        <button onclick="closeReportDetail()" class="w-8 h-8 flex items-center justify-center text-gray-500 hover:text-gray-800 hover:bg-gray-100 rounded-full transition-colors mr-2">
+                            <i class="fa-solid fa-arrow-left"></i>
+                        </button>
+                        <input type="text" id="report-detail-title" value="加载中..." class="font-bold text-lg text-gray-800 bg-transparent border-none outline-none focus:ring-2 focus:ring-primary/50 rounded px-2 py-1 w-96 hover:bg-gray-50 transition-colors">
+                    </div>
+                    <div class="flex items-center space-x-3">
+                        <button id="btn-report-edit" onclick="toggleReportEditMode()" class="text-gray-600 hover:text-primary px-3 py-1.5 text-sm font-medium transition-colors flex items-center border border-gray-200 hover:border-primary/50 rounded bg-white shadow-sm">
+                            <i class="fa-solid fa-pen-to-square mr-1.5"></i> <span>编辑</span>
+                        </button>
+                        <button id="btn-report-save" onclick="saveReportEdits()" class="hidden bg-primary hover:bg-blue-600 text-white px-4 py-1.5 rounded text-sm font-medium transition-colors shadow-sm flex items-center relative">
+                            保存 <span id="save-indicator" class="absolute -top-1 -right-1 w-2.5 h-2.5 bg-red-500 rounded-full border-2 border-white hidden"></span>
+                        </button>
+                        
+                        <!-- Download Dropdown -->
+                        <div class="relative group">
+                            <button class="text-gray-600 hover:text-primary px-3 py-1.5 text-sm font-medium transition-colors flex items-center border border-gray-200 rounded bg-white shadow-sm">
+                                <i class="fa-solid fa-download mr-1.5"></i> 下载 <i class="fa-solid fa-chevron-down text-[10px] ml-1.5 text-gray-400"></i>
+                            </button>
+                            <div class="absolute right-0 mt-1 w-32 bg-white rounded-md shadow-lg border border-gray-100 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-50">
+                                <div class="py-1">
+                                    <button onclick="downloadReport('word')" class="w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 hover:text-primary flex items-center">
+                                        <i class="fa-solid fa-file-word mr-2 text-blue-500"></i> Word
+                                    </button>
+                                    <button onclick="downloadReport('pdf')" class="w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 hover:text-primary flex items-center">
+                                        <i class="fa-solid fa-file-pdf mr-2 text-red-500"></i> PDF
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </header>
+
+                <div class="flex-1 flex overflow-hidden">
+                    <!-- Detail Left: TOC -->
+                    <aside class="w-[220px] bg-white border-r border-gray-200 flex flex-col shrink-0 z-10">
+                        <div class="p-4 border-b border-gray-100">
+                            <span class="font-bold text-sm text-gray-700">目录</span>
+                        </div>
+                        <nav class="flex-1 overflow-y-auto p-2" id="report-toc">
+                            <!-- TOC rendered by JS -->
+                        </nav>
+                    </aside>
+
+                    <!-- Detail Middle: Content Viewer -->
+                    <div class="flex-1 overflow-y-auto bg-gray-100 p-8 flex justify-center" id="report-viewer-scroll">
+                        <div class="w-full max-w-4xl bg-white shadow-md border border-gray-200 px-12 py-16 min-h-full report-content relative" id="report-viewer-content">
+                            <!-- Report content rendered by JS -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- Modals & Drawers Container -->
+    <div id="modals-container">
+        <!-- Parameter Manager Drawer -->
+        <div id="drawer-param-manager" class="fixed inset-y-0 right-0 w-[400px] bg-white shadow-2xl z-50 transform translate-x-full transition-transform duration-300 flex flex-col border-l border-gray-200">
+            <!-- Content injected by JS -->
+        </div>
+
+        <!-- Thinking Process Drawer -->
+        <div id="drawer-thinking-process" class="fixed inset-y-0 right-0 w-[450px] bg-white shadow-2xl z-[60] transform translate-x-full transition-transform duration-300 flex flex-col border-l border-gray-200">
+            <!-- Content injected by JS -->
+        </div>
+
+        <!-- Module Config Drawer (新增) -->
+        <div id="drawer-module-config" class="fixed inset-y-0 right-0 w-[480px] bg-white shadow-2xl z-[60] transform translate-x-full transition-transform duration-300 flex flex-col border-l border-gray-200">
+            <!-- Content injected by JS -->
+        </div>
+
+        <!-- Template Preview Modal -->
+        <div id="modal-template-preview" class="fixed inset-0 bg-black/60 z-50 hidden opacity-0 transition-opacity duration-300 flex items-center justify-center backdrop-blur-sm">
+            <!-- Content injected by JS -->
+        </div>
+        
+        <!-- General Confirm Dialog -->
+        <div id="modal-confirm" class="fixed inset-0 bg-black/40 z-[60] hidden opacity-0 transition-opacity duration-200 flex items-center justify-center">
+            <!-- Content injected by JS -->
+        </div>
+    </div>
+
+    <!-- Toast Notifications -->
+    <div id="toast-container" class="fixed top-5 left-1/2 transform -translate-x-1/2 z-[70] flex flex-col gap-2 pointer-events-none"></div>
+
+    <script src="js/smart-report-helpers.js"></script>
+    <script src="js/smart-report-data.js"></script>
+    <script src="js/smart-report.js"></script>
+</body>
+</html>

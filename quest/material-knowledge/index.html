@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>选材知识库 - 智慧选材系统</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#4C6FFF',
+                        'primary-light': '#eaeffd',
+                        surface: '#F5F7FA',
+                        'border-color': '#e5e7eb',
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/material-knowledge.css">
+</head>
+<body class="bg-surface text-gray-800 font-sans h-screen flex overflow-hidden">
+
+    <!-- 左侧层级树状导航区 -->
+    <aside class="w-[280px] bg-white border-r border-gray-200 flex flex-col h-full shrink-0">
+        <!-- 顶部标题和搜索 -->
+        <div class="p-5 border-b border-gray-100">
+            <div class="flex items-center space-x-3 text-primary font-semibold text-lg mb-4">
+                <i class="fa-solid fa-flask-vial text-xl"></i>
+                <span>选材知识库</span>
+            </div>
+            <!-- 快速搜索框 -->
+            <div class="relative">
+                <input 
+                    type="text" 
+                    id="quick-search" 
+                    placeholder="搜索装备/部件/零件/材料..." 
+                    class="w-full bg-gray-50 border border-gray-200 rounded-lg pl-9 pr-3 py-2 text-sm focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary"
+                >
+                <i class="fa-solid fa-search absolute left-3 top-2.5 text-gray-400 text-sm"></i>
+            </div>
+        </div>
+
+        <!-- 树状结构区域 -->
+        <div class="flex-1 overflow-y-auto p-4" id="tree-container">
+            <!-- 树状节点将通过 JavaScript 动态生成 -->
+        </div>
+
+        <!-- 底部快捷操作 -->
+        <div class="p-4 border-t border-gray-100 flex space-x-2 mb-2">
+            <button 
+                id="expand-all-btn" 
+                class="flex-1 px-3 py-2 text-sm bg-gray-50 hover:bg-gray-100 rounded-lg text-gray-600 transition-colors"
+            >
+                <i class="fa-solid fa-angles-down mr-1"></i>
+                展开全部
+            </button>
+            <button 
+                id="collapse-all-btn" 
+                class="flex-1 px-3 py-2 text-sm bg-gray-50 hover:bg-gray-100 rounded-lg text-gray-600 transition-colors"
+            >
+                <i class="fa-solid fa-angles-up mr-1"></i>
+                收起全部
+            </button>
+        </div>
+        
+        <!-- User Profile -->
+        <div class="p-4 border-t border-gray-100 relative">
+            <button class="flex items-center justify-between w-full hover:bg-gray-50 p-2 rounded-lg transition-colors" onclick="toggleUserMenu(event)">
+                <div class="flex items-center space-x-2">
+                    <div class="w-8 h-8 rounded-full bg-gray-200 flex items-center justify-center overflow-hidden">
+                        <img src="https://ui-avatars.com/api/?name=Admin&background=random" alt="User" class="w-full h-full object-cover">
+                    </div>
+                    <span class="text-sm font-medium">admin</span>
+                </div>
+                <i class="fa-solid fa-chevron-down text-xs text-gray-400"></i>
+            </button>
+            
+            <!-- User Dropdown Menu -->
+            <div id="user-menu-dropdown" class="user-dropdown hidden absolute bottom-full left-4 right-4 mb-2 bg-white rounded-lg shadow-lg border border-gray-200 overflow-hidden z-50">
+                <a href="https://esupouiv.gensparkspace.com/" target="_blank" class="flex items-center space-x-3 px-4 py-3 hover:bg-gray-50 transition-colors border-b border-gray-100">
+                    <i class="fa-solid fa-cog text-gray-600"></i>
+                    <span class="text-sm text-gray-700 font-medium">管理系统</span>
+                </a>
+                <button onclick="handleLogout()" class="w-full flex items-center space-x-3 px-4 py-3 hover:bg-gray-50 transition-colors text-left">
+                    <i class="fa-solid fa-right-from-bracket text-gray-600"></i>
+                    <span class="text-sm text-gray-700 font-medium">退出登录</span>
+                </button>
+            </div>
+        </div>
+    </aside>
+
+    <!-- 主内容区域 -->
+    <main class="flex-1 flex flex-col h-full bg-surface relative overflow-hidden">
+        <!-- 顶部工具栏 -->
+        <div class="bg-white border-b border-gray-200 px-6 py-4 flex items-center justify-between">
+            <!-- 面包屑导航 -->
+            <div id="breadcrumb" class="flex items-center space-x-2 text-sm text-gray-600">
+                <i class="fa-solid fa-home text-primary"></i>
+                <span class="text-gray-400">/</span>
+                <span class="text-primary font-medium">首页</span>
+            </div>
+
+            <!-- 工具按钮 -->
+            <div class="flex items-center space-x-3">
+                <button 
+                    id="advanced-search-btn" 
+                    class="px-4 py-2 bg-white border border-gray-300 rounded-lg text-sm text-gray-700 hover:bg-gray-50 transition-colors flex items-center space-x-2"
+                >
+                    <i class="fa-solid fa-filter"></i>
+                    <span>高级搜索</span>
+                </button>
+                <button 
+                    id="export-btn" 
+                    class="px-4 py-2 bg-primary text-white rounded-lg text-sm hover:bg-blue-600 transition-colors flex items-center space-x-2"
+                >
+                    <i class="fa-solid fa-download"></i>
+                    <span>导出</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- 中部内容展示区 -->
+        <div class="flex-1 overflow-hidden">
+            <div class="flex-1 overflow-y-auto p-6" id="content-area">
+                <!-- 欢迎页面（默认显示） -->
+                <div id="welcome-view" class="max-w-4xl mx-auto">
+                    <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-8 text-center">
+                        <div class="w-20 h-20 bg-purple-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                            <i class="fa-solid fa-flask-vial text-4xl text-purple-500"></i>
+                        </div>
+                        <h2 class="text-2xl font-semibold text-gray-800 mb-2">欢迎使用选材知识库</h2>
+                        <p class="text-gray-500 mb-6">请在左侧选择装备、部件、零件或材料查看详细信息</p>
+                        <div class="grid grid-cols-4 gap-4 mt-8">
+                            <div class="p-4 bg-blue-50 rounded-lg">
+                                <div class="text-3xl font-bold text-blue-600 mb-1" id="stats-equipment">1</div>
+                                <div class="text-sm text-gray-600">装备数</div>
+                            </div>
+                            <div class="p-4 bg-green-50 rounded-lg">
+                                <div class="text-3xl font-bold text-green-600 mb-1" id="stats-components">2</div>
+                                <div class="text-sm text-gray-600">部件数</div>
+                            </div>
+                            <div class="p-4 bg-orange-50 rounded-lg">
+                                <div class="text-3xl font-bold text-orange-600 mb-1" id="stats-parts">4</div>
+                                <div class="text-sm text-gray-600">零件数</div>
+                            </div>
+                            <div class="p-4 bg-purple-50 rounded-lg">
+                                <div class="text-3xl font-bold text-purple-600 mb-1" id="stats-materials">7</div>
+                                <div class="text-sm text-gray-600">材料数</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 装备详情视图 -->
+                <div id="equipment-view" class="hidden max-w-6xl mx-auto"></div>
+
+                <!-- 部件详情视图 -->
+                <div id="component-view" class="hidden max-w-6xl mx-auto"></div>
+
+                <!-- 零件详情视图 -->
+                <div id="part-view" class="hidden max-w-6xl mx-auto"></div>
+
+                <!-- 材料详情视图 -->
+                <div id="material-view" class="hidden max-w-6xl mx-auto"></div>
+
+                <!-- 搜索结果视图 -->
+                <div id="search-results-view" class="hidden max-w-6xl mx-auto"></div>
+            </div>
+        </div>
+    </main>
+
+    <!-- 高级搜索弹窗 -->
+    <div id="advanced-search-modal" class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden items-center justify-center">
+        <div class="bg-white rounded-2xl shadow-2xl w-[800px] max-h-[90vh] overflow-hidden flex flex-col">
+            <!-- 弹窗头部 -->
+            <div class="px-6 py-4 border-b border-gray-200 flex items-center justify-between">
+                <h3 class="text-lg font-semibold text-gray-800 flex items-center">
+                    <i class="fa-solid fa-filter text-primary mr-2"></i>
+                    高级搜索
+                </h3>
+                <button id="close-advanced-search" class="text-gray-400 hover:text-gray-600">
+                    <i class="fa-solid fa-times text-xl"></i>
+                </button>
+            </div>
+
+            <!-- 弹窗内容 -->
+            <div class="flex-1 overflow-y-auto p-6">
+                <form id="advanced-search-form">
+                    <!-- 按层级筛选 -->
+                    <div class="mb-6">
+                        <h4 class="text-sm font-semibold text-gray-700 mb-3">按层级筛选</h4>
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs text-gray-600 mb-1">装备名称</label>
+                                <input type="text" id="filter-equipment" placeholder="输入装备名称" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:border-primary">
+                            </div>
+                            <div>
+                                <label class="block text-xs text-gray-600 mb-1">部件名称</label>
+                                <input type="text" id="filter-component" placeholder="输入部件名称" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:border-primary">
+                            </div>
+                            <div>
+                                <label class="block text-xs text-gray-600 mb-1">零件名称</label>
+                                <input type="text" id="filter-part" placeholder="输入零件名称" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:border-primary">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 按材料属性筛选 -->
+                    <div class="mb-6">
+                        <h4 class="text-sm font-semibold text-gray-700 mb-3">按材料属性筛选</h4>
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-xs text-gray-600 mb-1">材料类别</label>
+                                <div class="flex flex-wrap gap-2">
+                                    <label class="flex items-center">
+                                        <input type="checkbox" value="钛合金" class="material-category-filter mr-1">
+                                        <span class="text-sm">钛合金</span>
+                                    </label>
+                                    <label class="flex items-center">
+                                        <input type="checkbox" value="高温合金" class="material-category-filter mr-1">
+                                        <span class="text-sm">高温合金</span>
+                                    </label>
+                                    <label class="flex items-center">
+                                        <input type="checkbox" value="不锈钢" class="material-category-filter mr-1">
+                                        <span class="text-sm">不锈钢</span>
+                                    </label>
+                                    <label class="flex items-center">
+                                        <input type="checkbox" value="铝合金" class="material-category-filter mr-1">
+                                        <span class="text-sm">铝合金</span>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs text-gray-600 mb-2">抗拉强度 (MPa)</label>
+                                <div class="flex items-center space-x-3">
+                                    <input type="number" id="filter-tensile-min" placeholder="最小值" class="flex-1 px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:border-primary">
+                                    <span class="text-gray-400">~</span>
+                                    <input type="number" id="filter-tensile-max" placeholder="最大值" class="flex-1 px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:border-primary">
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs text-gray-600 mb-2">屈服强度 (MPa)</label>
+                                <div class="flex items-center space-x-3">
+                                    <input type="number" id="filter-yield-min" placeholder="最小值" class="flex-1 px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:border-primary">
+                                    <span class="text-gray-400">~</span>
+                                    <input type="number" id="filter-yield-max" placeholder="最大值" class="flex-1 px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:border-primary">
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs text-gray-600 mb-2">使用温度范围 (°C)</label>
+                                <div class="flex items-center space-x-3">
+                                    <input type="number" id="filter-temp-min" placeholder="最小值" class="flex-1 px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:border-primary">
+                                    <span class="text-gray-400">~</span>
+                                    <input type="number" id="filter-temp-max" placeholder="最大值" class="flex-1 px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:border-primary">
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs text-gray-600 mb-2">密度 (g/cm³)</label>
+                                <div class="flex items-center space-x-3">
+                                    <input type="number" step="0.1" id="filter-density-min" placeholder="最小值" class="flex-1 px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:border-primary">
+                                    <span class="text-gray-400">~</span>
+                                    <input type="number" step="0.1" id="filter-density-max" placeholder="最大值" class="flex-1 px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:border-primary">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 按供应商筛选 -->
+                    <div class="mb-6">
+                        <h4 class="text-sm font-semibold text-gray-700 mb-3">按供应商筛选</h4>
+                        <input type="text" id="filter-supplier" placeholder="输入供应商名称" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:border-primary">
+                    </div>
+
+                    <!-- 按标准号筛选 -->
+                    <div class="mb-6">
+                        <h4 class="text-sm font-semibold text-gray-700 mb-3">按标准号筛选</h4>
+                        <input type="text" id="filter-standard" placeholder="输入标准号关键词" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:border-primary">
+                    </div>
+                </form>
+            </div>
+
+            <!-- 弹窗底部 -->
+            <div class="px-6 py-4 border-t border-gray-200 flex items-center justify-end space-x-3">
+                <button 
+                    id="reset-advanced-search" 
+                    class="px-4 py-2 bg-gray-100 text-gray-700 rounded-lg text-sm hover:bg-gray-200 transition-colors"
+                >
+                    重置
+                </button>
+                <button 
+                    id="submit-advanced-search" 
+                    class="px-4 py-2 bg-primary text-white rounded-lg text-sm hover:bg-blue-600 transition-colors"
+                >
+                    搜索
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast 提示 -->
+    <div id="toast" class="fixed bottom-6 right-6 bg-gray-800 text-white px-4 py-3 rounded-lg shadow-lg hidden transition-all transform translate-y-2 opacity-0">
+        <span id="toast-message"></span>
+    </div>
+
+    <!-- 引入数据文件 -->
+    <script src="js/material-knowledge-data.js"></script>
+    <!-- 引入主逻辑文件 -->
+    <script src="js/material-knowledge.js"></script>
+</body>
+</html>

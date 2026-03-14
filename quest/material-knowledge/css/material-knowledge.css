@@ -1,0 +1,440 @@
+/* 选材知识库样式文件 */
+
+/* User Dropdown Menu Styles */
+.user-dropdown {
+    animation: slideUp 0.2s ease-out;
+}
+
+@keyframes slideUp {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* 树状节点样式 */
+.tree-node {
+    user-select: none;
+}
+
+.tree-node-header {
+    display: flex;
+    align-items: center;
+    padding: 8px 12px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.2s;
+    position: relative;
+}
+
+.tree-node-header:hover {
+    background-color: #F3F4F6;
+}
+
+.tree-node-header.active {
+    background-color: #EFF6FF;
+    color: #4C6FFF;
+    font-weight: 500;
+}
+
+.tree-node-header.active::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 3px;
+    height: 60%;
+    background-color: #4C6FFF;
+    border-radius: 0 2px 2px 0;
+}
+
+.tree-node-icon {
+    width: 20px;
+    text-align: center;
+    color: #9CA3AF;
+    transition: transform 0.2s;
+    flex-shrink: 0;
+}
+
+.tree-node-icon.expanded {
+    transform: rotate(90deg);
+}
+
+.tree-node-emoji {
+    margin: 0 8px;
+    font-size: 16px;
+    flex-shrink: 0;
+}
+
+.tree-node-label {
+    flex: 1;
+    font-size: 14px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.tree-node-count {
+    margin-left: 8px;
+    padding: 2px 8px;
+    background-color: #F3F4F6;
+    border-radius: 10px;
+    font-size: 12px;
+    color: #6B7280;
+    flex-shrink: 0;
+}
+
+.tree-node-children {
+    margin-left: 20px;
+    overflow: hidden;
+    transition: max-height 0.3s ease-out, opacity 0.3s;
+}
+
+.tree-node-children.collapsed {
+    max-height: 0;
+    opacity: 0;
+}
+
+/* 搜索高亮 */
+.highlight {
+    background-color: #FEF3C7;
+    font-weight: 500;
+    padding: 0 2px;
+    border-radius: 2px;
+}
+
+/* 材料卡片样式 */
+.material-card {
+    background: white;
+    border: 1px solid #E5E7EB;
+    border-radius: 12px;
+    padding: 16px;
+    transition: all 0.2s;
+    cursor: pointer;
+}
+
+.material-card:hover {
+    border-color: #4C6FFF;
+    box-shadow: 0 4px 12px rgba(76, 111, 255, 0.1);
+    transform: translateY(-2px);
+}
+
+.material-card.active {
+    border-color: #4C6FFF;
+    background-color: #EFF6FF;
+}
+
+/* 材料详情Tab样式（中部显示） */
+.material-tab {
+    flex: 1;
+    padding: 16px 20px;
+    color: #6B7280;
+    border-bottom: 3px solid transparent;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-size: 14px;
+    font-weight: 500;
+    text-align: center;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    white-space: nowrap;
+}
+
+.material-tab:hover {
+    color: #4C6FFF;
+    background-color: #F9FAFB;
+}
+
+.material-tab.active {
+    color: #4C6FFF;
+    border-bottom-color: #4C6FFF;
+    background-color: #EFF6FF;
+}
+
+/* 材料详情面板Tab样式（旧的，保留用于兼容） */
+.detail-tab {
+    padding: 12px 20px;
+    color: #6B7280;
+    border-bottom: 2px solid transparent;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.detail-tab:hover {
+    color: #4C6FFF;
+}
+
+.detail-tab.active {
+    color: #4C6FFF;
+    border-bottom-color: #4C6FFF;
+}
+
+/* 属性表格样式 */
+.property-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.property-table th,
+.property-table td {
+    padding: 10px 12px;
+    text-align: left;
+    border-bottom: 1px solid #F3F4F6;
+    font-size: 13px;
+}
+
+.property-table th {
+    background-color: #F9FAFB;
+    font-weight: 600;
+    color: #374151;
+}
+
+.property-table td {
+    color: #6B7280;
+}
+
+.property-table tr:last-child td {
+    border-bottom: none;
+}
+
+/* 标签样式 */
+.badge {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 500;
+}
+
+.badge-primary {
+    background-color: #EFF6FF;
+    color: #4C6FFF;
+}
+
+.badge-success {
+    background-color: #D1FAE5;
+    color: #059669;
+}
+
+.badge-warning {
+    background-color: #FEF3C7;
+    color: #D97706;
+}
+
+.badge-info {
+    background-color: #E0E7FF;
+    color: #6366F1;
+}
+
+.badge-gray {
+    background-color: #F3F4F6;
+    color: #6B7280;
+}
+
+/* 推荐等级样式 */
+.recommendation-first {
+    background: linear-gradient(135deg, #FEF3C7 0%, #FCD34D 100%);
+    color: #78350F;
+    padding: 4px 10px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+}
+
+.recommendation-first::before {
+    content: '⭐';
+    margin-right: 4px;
+}
+
+.recommendation-backup {
+    background-color: #DBEAFE;
+    color: #1E40AF;
+    padding: 4px 10px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 500;
+}
+
+.recommendation-available {
+    background-color: #F3F4F6;
+    color: #6B7280;
+    padding: 4px 10px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 500;
+}
+
+/* 工艺性能评级样式 */
+.rating-stars {
+    display: inline-flex;
+    gap: 2px;
+}
+
+.rating-star {
+    color: #FCD34D;
+    font-size: 14px;
+}
+
+.rating-star.empty {
+    color: #E5E7EB;
+}
+
+/* 滚动条样式 */
+::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: #F3F4F6;
+    border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb {
+    background: #D1D5DB;
+    border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: #9CA3AF;
+}
+
+/* Toast 动画 */
+#toast.show {
+    display: block;
+    opacity: 1;
+    transform: translateY(0);
+}
+
+/* 空状态样式 */
+.empty-state {
+    text-align: center;
+    padding: 60px 20px;
+    color: #9CA3AF;
+}
+
+.empty-state i {
+    font-size: 64px;
+    margin-bottom: 16px;
+    color: #D1D5DB;
+}
+
+.empty-state h3 {
+    font-size: 18px;
+    font-weight: 600;
+    color: #6B7280;
+    margin-bottom: 8px;
+}
+
+.empty-state p {
+    font-size: 14px;
+}
+
+/* 加载动画 */
+.loading {
+    display: inline-block;
+    width: 20px;
+    height: 20px;
+    border: 3px solid #E5E7EB;
+    border-top-color: #4C6FFF;
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* 骨架屏样式 */
+.skeleton {
+    background: linear-gradient(90deg, #F3F4F6 25%, #E5E7EB 50%, #F3F4F6 75%);
+    background-size: 200% 100%;
+    animation: loading 1.5s ease-in-out infinite;
+    border-radius: 4px;
+}
+
+@keyframes loading {
+    0% {
+        background-position: 200% 0;
+    }
+    100% {
+        background-position: -200% 0;
+    }
+}
+
+/* 部件和零件卡片网格 */
+.card-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 16px;
+}
+
+.info-card {
+    background: white;
+    border: 1px solid #E5E7EB;
+    border-radius: 12px;
+    padding: 20px;
+    transition: all 0.2s;
+    cursor: pointer;
+}
+
+.info-card:hover {
+    border-color: #4C6FFF;
+    box-shadow: 0 4px 12px rgba(76, 111, 255, 0.1);
+    transform: translateY(-2px);
+}
+
+/* 面包屑动画 */
+.breadcrumb-enter {
+    animation: slideInRight 0.3s ease-out;
+}
+
+@keyframes slideInRight {
+    from {
+        opacity: 0;
+        transform: translateX(-10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+/* 面板滑入动画 */
+.panel-slide-in {
+    animation: slideIn 0.3s ease-out;
+}
+
+@keyframes slideIn {
+    from {
+        opacity: 0;
+        transform: translateX(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+/* 响应式设计 */
+@media (max-width: 1024px) {
+    aside {
+        width: 240px;
+    }
+    
+    .card-grid {
+        grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    }
+}
